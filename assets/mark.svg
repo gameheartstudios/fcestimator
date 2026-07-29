@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="fce-mark-title">
+  <title id="fce-mark-title">FCEstimator mark</title>
+  <!-- Colors match the widget's default theme (see pe color accent / pe color text vars in estimator.css).
+       Swap the two fills below to re-theme the mark; nothing else needs to change. -->
+  <rect x="6" y="34" width="10" height="24" rx="3" fill="#2d5bff" opacity="0.55"/>
+  <rect x="22" y="22" width="10" height="36" rx="3" fill="#2d5bff" opacity="0.8"/>
+  <rect x="38" y="10" width="10" height="48" rx="3" fill="#2d5bff"/>
+  <path d="M6 30 L20 18 L30 26 L54 4" fill="none" stroke="#16161a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54" cy="4" r="4" fill="#16161a"/>
+</svg>

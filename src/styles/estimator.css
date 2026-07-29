@@ -1,0 +1,385 @@
+/*
+  project-estimator default styles.
+  Everything is scoped under .pe-* classes and driven by CSS variables so a
+  host site can re-theme it by overriding variables on :root or a wrapper,
+  without touching this file.
+*/
+
+/*
+  Full list of variables this stylesheet reads. Override any subset —
+  globally here, on a wrapper element, or per-instance via the `theme` prop
+  on <EstimatorWidget> / <Builder> — and everything downstream (buttons,
+  chips, borders, the summary total) follows automatically.
+*/
+:root {
+  --pe-color-bg: #ffffff;
+  --pe-color-surface: #f7f7f8;
+  --pe-color-border: #e2e2e5;
+  --pe-color-text: #16161a;
+  --pe-color-text-muted: #6b6b73;
+  --pe-color-accent: #2d5bff;
+  --pe-color-accent-contrast: #ffffff;
+  --pe-color-danger: #c0392b;
+  --pe-color-success: #1a7f37;
+  --pe-radius: 10px;
+  --pe-radius-sm: 6px;
+  --pe-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pe-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+  Pass `unstyled` to <EstimatorWidget> / <Builder> (or just don't import
+  this file at all) to render with zero built-in appearance. Every element
+  still gets its semantic .pe-* class name, so your own stylesheet has a
+  full set of stable hooks to target — nothing here is a CSS module or
+  scoped/hashed class, so a plain CSS rule of equal or higher specificity
+  always wins.
+*/
+.pe-unstyled,
+.pe-unstyled * {
+  all: revert;
+  box-sizing: border-box;
+}
+
+.pe-widget {
+  font-family: var(--pe-font);
+  color: var(--pe-color-text);
+  background: var(--pe-color-bg);
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius);
+  padding: 24px;
+  max-width: 640px;
+}
+
+.pe-widget__title {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.pe-widget__description {
+  margin: 0 0 20px;
+  color: var(--pe-color-text-muted);
+}
+
+.pe-service {
+  border-top: 1px solid var(--pe-color-border);
+  padding: 16px 0;
+}
+.pe-service:first-of-type {
+  border-top: none;
+}
+.pe-service--disabled {
+  opacity: 0.6;
+}
+.pe-service__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pe-service__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.pe-service__name {
+  font-weight: 600;
+}
+.pe-service__amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-color-accent);
+  font-weight: 600;
+}
+.pe-service__description {
+  margin: 4px 0 12px;
+  color: var(--pe-color-text-muted);
+  font-size: 0.9rem;
+}
+.pe-service__fields {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.pe-service__error {
+  color: var(--pe-color-danger);
+  font-size: 0.85rem;
+}
+
+.pe-field__label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.pe-field__required {
+  color: var(--pe-color-danger);
+  margin-left: 2px;
+}
+.pe-field__input,
+.pe-field__select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius-sm);
+  font: inherit;
+  background: var(--pe-color-bg);
+  color: var(--pe-color-text);
+}
+.pe-field__checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.pe-field__options {
+  display: grid;
+  gap: 6px;
+}
+.pe-field__help {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--pe-color-text-muted);
+}
+
+.pe-widget__summary {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--pe-color-border);
+}
+.pe-summary__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  color: var(--pe-color-text-muted);
+}
+.pe-summary__row--total {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pe-color-text);
+}
+.pe-widget__errors {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #fdecea;
+  border-radius: var(--pe-radius-sm);
+  color: var(--pe-color-danger);
+  font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Admin builder                                                          */
+/* ---------------------------------------------------------------------- */
+
+.pe-builder {
+  font-family: var(--pe-font);
+  color: var(--pe-color-text);
+  max-width: 900px;
+}
+.pe-builder__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.pe-builder__tabs-spacer {
+  flex: 1;
+}
+.pe-tab {
+  padding: 8px 14px;
+  border: 1px solid var(--pe-color-border);
+  background: var(--pe-color-surface);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+}
+.pe-tab--active {
+  background: var(--pe-color-accent);
+  color: var(--pe-color-accent-contrast);
+  border-color: var(--pe-color-accent);
+}
+
+.pe-builder__issues {
+  background: #fdecea;
+  color: var(--pe-color-danger);
+  border-radius: var(--pe-radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+}
+.pe-builder__issues p {
+  margin: 2px 0;
+}
+
+.pe-builder__section {
+  background: var(--pe-color-surface);
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.pe-builder-heading {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+.pe-builder-subheading {
+  margin: 12px 0 8px;
+  font-size: 0.9rem;
+  color: var(--pe-color-text-muted);
+}
+
+.pe-builder-service,
+.pe-builder-rule {
+  background: var(--pe-color-bg);
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius-sm);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.pe-builder-field {
+  border-top: 1px dashed var(--pe-color-border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.pe-builder-field:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+.pe-builder-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pe-builder-field__options {
+  margin-top: 8px;
+}
+
+.pe-input {
+  padding: 7px 10px;
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius-sm);
+  font: inherit;
+  flex: 1;
+  min-width: 120px;
+  background: var(--pe-color-bg);
+  color: var(--pe-color-text);
+}
+.pe-input--small {
+  flex: 0 0 80px;
+  min-width: 60px;
+}
+.pe-input--mono {
+  font-family: var(--pe-font-mono);
+  font-size: 0.85rem;
+  flex: 0 0 160px;
+}
+.pe-input--title {
+  font-weight: 600;
+  flex: 2;
+}
+.pe-inline-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--pe-color-text-muted);
+}
+.pe-checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.pe-hint {
+  font-size: 0.8rem;
+  color: var(--pe-color-text-muted);
+  margin: 4px 0;
+}
+
+.pe-btn {
+  padding: 7px 12px;
+  border-radius: var(--pe-radius-sm);
+  border: 1px solid var(--pe-color-border);
+  background: var(--pe-color-bg);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.pe-btn--primary {
+  background: var(--pe-color-accent);
+  color: var(--pe-color-accent-contrast);
+  border-color: var(--pe-color-accent);
+}
+.pe-btn--primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pe-btn--danger {
+  color: var(--pe-color-danger);
+  border-color: transparent;
+  background: transparent;
+}
+
+.pe-formula-editor__input {
+  width: 100%;
+  font-family: var(--pe-font-mono);
+  font-size: 0.85rem;
+  padding: 8px 10px;
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius-sm);
+  resize: vertical;
+}
+.pe-formula-editor__input--error {
+  border-color: var(--pe-color-danger);
+}
+.pe-formula-editor__error {
+  color: var(--pe-color-danger);
+  font-size: 0.8rem;
+  margin: 4px 0;
+}
+.pe-formula-editor__warning {
+  color: #a15c00;
+  font-size: 0.8rem;
+  margin: 4px 0;
+}
+.pe-formula-editor__ok {
+  color: var(--pe-color-success);
+  font-size: 0.8rem;
+  margin: 4px 0;
+}
+.pe-formula-editor__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pe-chip {
+  font-family: var(--pe-font-mono);
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pe-color-border);
+  background: var(--pe-color-surface);
+  cursor: pointer;
+}
+.pe-chip--fn {
+  color: var(--pe-color-accent);
+}
+
+.pe-json-editor {
+  width: 100%;
+  min-height: 400px;
+  font-family: var(--pe-font-mono);
+  font-size: 0.8rem;
+  padding: 12px;
+  border: 1px solid var(--pe-color-border);
+  border-radius: var(--pe-radius-sm);
+}
+
+.pe-builder__preview {
+  padding: 8px 0;
+}

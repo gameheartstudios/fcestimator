@@ -1,0 +1,71 @@
+{
+  "name": "fcestimator",
+  "version": "0.1.0",
+  "description": "FCEstimator — a scalable, customizable project cost estimator widget for React. Configure any set of services, fields, and pricing formulas (with variables, conditionals, and dependencies) and drop it into any site.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/copy-css.mjs",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0 <20.0.0",
+    "react-dom": ">=17.0.0 <20.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.5.0"
+  },
+  "keywords": [
+    "estimator",
+    "pricing",
+    "quote-calculator",
+    "react",
+    "widget",
+    "cost-calculator",
+    "fcestimator"
+  ],
+  "author": "Odis Barnett <notlxhski@gmail.com>",
+  "homepage": "https://github.com/gameheartstudios/fcestimator#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gameheartstudios/fcestimator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gameheartstudios/fcestimator/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
