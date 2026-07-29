@@ -1,6 +1,6 @@
 {
   "name": "fcestimator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FCEstimator — a scalable, customizable project cost estimator widget for React. Configure any set of services, fields, and pricing formulas (with variables, conditionals, and dependencies) and drop it into any site.",
   "license": "MIT",
   "type": "module",
@@ -45,7 +45,7 @@
     "react-dom": "^18.2.0",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
-    "vitest": "^1.5.0"
+    "vitest": "^4.1.10"
   },
   "keywords": [
     "estimator",
