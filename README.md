@@ -280,49 +280,6 @@ npm install
 npm run dev         # runs the demo app against the local package
 ```
 
-## Publishing to npm
-
-1. **Create an npm account** (skip if you have one): [npmjs.com/signup](https://www.npmjs.com/signup).
-
-2. **Log in from the CLI**, from the package root:
-   ```bash
-   npm login
-   ```
-   This opens a browser to authenticate and stores a token locally.
-
-3. **Check the name is available.** `fcestimator` is set in `package.json` — confirm nobody's taken it:
-   ```bash
-   npm view fcestimator
-   ```
-   If that returns package data instead of a 404-style error, the name's taken. Either pick a different `name` in `package.json`, or publish as a scoped package under your own npm username/org instead (scoped names essentially never collide):
-   ```jsonc
-   // package.json
-   { "name": "@your-npm-username/fcestimator" }
-   ```
-   A scoped package still installs the same way: `npm install @your-npm-username/fcestimator`.
-
-4. **Fill in the placeholders** left blank in `package.json` — `author`, `homepage`, and `repository.url` — and set a real name/email in the `LICENSE` copyright line if you want one attached to you rather than "FCEstimator contributors".
-
-5. **Build and verify** what will actually be published:
-   ```bash
-   npm run build          # produces dist/ (JS, .d.ts, styles.css)
-   npm pack --dry-run     # lists every file that would be included, without publishing
-   ```
-   Only `dist/`, `README.md`, and `LICENSE` are included (see the `files` field) — source `.ts`/`.tsx` files are not shipped, keeping the published package small.
-
-6. **Publish:**
-   ```bash
-   npm publish
-   ```
-   `publishConfig.access` is already set to `"public"` in `package.json`, so this works whether you end up with the plain name or a scoped `@you/fcestimator` one (scoped packages default to private otherwise). The `prepublishOnly` script runs typecheck + tests + build automatically before every publish, so you can't accidentally publish stale or broken output.
-
-7. **Ship updates** with [semantic versioning](https://semver.org/) — patch for fixes, minor for backwards-compatible features, major for breaking changes:
-   ```bash
-   npm version patch   # or: minor / major
-   npm publish
-   ```
-   `npm version` also creates a git tag and commit if you're in a git repo, which is why `git init` was already run for you.
-
 ## License
 
 MIT
