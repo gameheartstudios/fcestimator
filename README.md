@@ -280,7 +280,6 @@ npm install
 npm run dev         # runs the demo app against the local package
 ```
 
-
 ## License
 
 MIT
