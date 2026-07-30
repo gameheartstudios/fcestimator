@@ -89,10 +89,25 @@ export function ServiceEditor({ service, allServiceIds, globalVariableNames, onC
             on by default
           </label>
         )}
+        <label className="pe-checkbox-inline">
+          <input
+            type="checkbox"
+            checked={!!service.hiddenFromCustomer}
+            onChange={(e) => patch({ hiddenFromCustomer: e.target.checked })}
+          />
+          hide from customer
+        </label>
         <button type="button" className="pe-btn pe-btn--danger" onClick={onRemove}>
           Remove service
         </button>
       </div>
+
+      {service.hiddenFromCustomer && (
+        <p className="pe-hint">
+          This service is priced into the total but never shown to the customer — no section, fields, or amount. Use
+          it for costs you set yourself (materials, vendor fees) that customers shouldn't see broken out.
+        </p>
+      )}
 
       <input
         className="pe-input"

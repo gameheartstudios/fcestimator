@@ -112,6 +112,7 @@ interface ServiceDef {
   description?: string;
   optional?: boolean;            // shows an on/off toggle
   enabledByDefault?: boolean;
+  hiddenFromCustomer?: boolean;  // priced into the total, never shown in the customer widget (see below)
   fields: FieldDef[];
   formula: string;               // must evaluate to a number
   dependsOn?: string[];          // explicit ordering hint (also auto-inferred from svc() calls)
@@ -189,6 +190,22 @@ total > 15000 ? total * 0.9 : total
 ## Dependencies between services
 
 List `dependsOn: ["otherId"]` on a service (or just call `svc("otherId")` in its formula — references are auto-detected too). Services are computed in dependency order via a topological sort; a circular dependency is reported as an error on that estimate rather than crashing the widget, and every other service still computes normally.
+
+## Hiding a service's cost from the customer
+
+Set `hiddenFromCustomer: true` on a service (e.g. a materials or vendor-cost line you set yourself, not the customer) and it's priced into the subtotal/total exactly like any other service, but `<EstimatorWidget />` never renders it — no section, no fields, no `$` amount. It behaves normally everywhere else: the admin `Builder` (including its live Preview, since Preview *is* `<EstimatorWidget />`) shows it in full, and it can still be referenced from other services' formulas via `svc("id")`.
+
+```ts
+{
+  id: "materials",
+  name: "Materials",
+  hiddenFromCustomer: true,
+  fields: [],
+  formula: "sqft * material_rate", // material_rate from globalVariables, sqft from another service via svc()
+}
+```
+
+Note this only hides the explicit line item — a customer who sums the visible line items and compares against the total could still infer that *something* else is priced in, just not what or how much.
 
 ## Collecting contact info & submitting an estimate
 
@@ -357,6 +374,7 @@ npm run dev         # runs the demo app against the local package
 - New `config.submission` + built-in "Get Estimate" button — POSTs a JSON payload (intake + selections + computed estimate) to your own backend, with required-field/email validation gating the button. See [Collecting contact info & submitting an estimate](#collecting-contact-info--submitting-an-estimate).
 - New exports: `useEstimatorSubmission`, `validateIntakeField(s)`, `isIntakeValid`, `buildSubmissionPayload`, `submitEstimate`, `IntakeEditor`, `SubmissionEditor`, `isInformationalFieldType`.
 - `useEstimator` gained `setIntakeValue`. `EstimatorWidget` gained `onSubmitSuccess`, `onSubmitError`, `submissionHeaders` props.
+- New `ServiceDef.hiddenFromCustomer` — prices a service into the total without ever showing its section/fields/amount to the customer. See [Hiding a service's cost from the customer](#hiding-a-services-cost-from-the-customer).
 - All additions are optional/additive — existing configs, persisted `EstimatorState`, and current usage keep working unchanged.
 
 **0.1.1**

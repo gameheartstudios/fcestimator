@@ -118,6 +118,21 @@ describe("calculateEstimate", () => {
     expect(notesService.error).toBeTruthy();
     expect(notesService.amount).toBe(0);
   });
+
+  it("prices a hiddenFromCustomer service into the total same as any other service", () => {
+    const config: EstimatorConfig = {
+      ...baseConfig,
+      services: [
+        ...baseConfig.services,
+        { id: "materials", name: "Materials", hiddenFromCustomer: true, fields: [], formula: "300" },
+      ],
+    };
+    const state = createDefaultState(config);
+    const result = calculateEstimate(config, state);
+    const materials = result.services.find((s) => s.id === "materials")!;
+    expect(materials.amount).toBe(300);
+    expect(result.subtotal).toBe(2100 + 300);
+  });
 });
 
 describe("createDefaultState", () => {

@@ -7,8 +7,16 @@ export const sampleConfig: EstimatorConfig = {
   currency: "USD",
   globalVariables: {
     hourly_rate: 95,
+    material_markup: 250,
   },
   services: [
+    {
+      id: "materials",
+      name: "Materials",
+      hiddenFromCustomer: true,
+      fields: [],
+      formula: "material_markup", // set by us, never shown to the customer
+    },
     {
       id: "design",
       name: "Design",

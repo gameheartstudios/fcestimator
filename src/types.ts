@@ -37,6 +37,14 @@ export interface ServiceDef {
   /** Shown as an optional toggle the user can enable/disable. Defaults to true (always included) when omitted. */
   optional?: boolean;
   enabledByDefault?: boolean;
+  /**
+   * When true, this service is fully excluded from the customer-facing
+   * EstimatorWidget — no section, no fields, no amount line — while still
+   * contributing normally to the subtotal/total. Use this for costs the
+   * business sets (e.g. materials, vendor fees) that customers shouldn't
+   * see broken out. Visible as usual in the admin Builder.
+   */
+  hiddenFromCustomer?: boolean;
   fields: FieldDef[];
   /**
    * A formula expression evaluated with each field id in scope, plus global

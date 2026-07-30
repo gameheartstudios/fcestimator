@@ -101,6 +101,7 @@ export function EstimatorWidget({
 
       <div className="pe-widget__services">
         {config.services.map((service) => {
+          if (service.hiddenFromCustomer) return null; // still priced into the total, just never rendered here
           const enabled = service.optional ? state.enabledServices[service.id] ?? false : true;
           const serviceResult = result.services.find((s) => s.id === service.id);
           return (
