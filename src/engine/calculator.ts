@@ -5,9 +5,11 @@ import type {
   ServiceResult,
   RuleResult,
   ServiceDef,
+  FieldValue,
 } from "../types";
 import { evaluateNumeric, evaluateExpr, extractServiceRefs, type Scope, type FnTable } from "./expr";
 import { topSort, CycleError } from "../utils/topsort";
+import { isInformationalFieldType } from "../utils/fieldTypes";
 
 /** Merge a service's explicit dependsOn with anything referenced via svc("id") inside its formula. */
 function resolveDeps(service: ServiceDef): string[] {
@@ -26,6 +28,7 @@ function buildServiceScope(
   const scope: Scope = { ...globals };
 
   for (const field of service.fields) {
+    if (isInformationalFieldType(field.type)) continue; // informational only — never in formula scope
     const raw = values[field.id] ?? field.default;
     if (field.type === "number") {
       scope[field.id] = typeof raw === "number" ? raw : Number(raw ?? 0) || 0;
@@ -155,5 +158,9 @@ export function createDefaultState(config: EstimatorConfig): EstimatorState {
     }
     enabledServices[service.id] = service.enabledByDefault ?? !service.optional;
   }
-  return { fieldValues, enabledServices };
+  const intakeValues: Record<string, FieldValue> = {};
+  for (const field of config.intake?.fields ?? []) {
+    if (field.default !== undefined) intakeValues[field.id] = field.default;
+  }
+  return { fieldValues, enabledServices, intakeValues };
 }

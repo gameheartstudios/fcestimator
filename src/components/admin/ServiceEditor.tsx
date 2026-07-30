@@ -3,6 +3,7 @@ import type { ServiceDef, FieldDef } from "../../types";
 import { FieldEditor } from "./FieldEditor";
 import { FormulaEditor } from "./FormulaEditor";
 import { extractIdentifiers } from "../../engine/expr";
+import { isInformationalFieldType } from "../../utils/fieldTypes";
 
 export interface ServiceEditorProps {
   service: ServiceDef;
@@ -37,17 +38,18 @@ export function ServiceEditor({ service, allServiceIds, globalVariableNames, onC
   const addField = () => patch({ fields: [...service.fields, newField(service.fields.length + 1)] });
 
   const availableVars = useMemo(() => {
-    const fieldVars = service.fields.map((f) => f.id);
+    const fieldVars = service.fields.filter((f) => !isInformationalFieldType(f.type)).map((f) => f.id);
     const otherServices = allServiceIds.filter((id) => id !== service.id).map((id) => `svc("${id}")`);
     return [...fieldVars, ...globalVariableNames, ...otherServices];
   }, [service.fields, allServiceIds, service.id, globalVariableNames]);
 
   // Referenced-but-undefined variable warnings (helps catch typos before formula errors happen at runtime)
   const unknownRefs = useMemo(() => {
+    const scopedFields = service.fields.filter((f) => !isInformationalFieldType(f.type));
     const known = new Set([
-      ...service.fields.map((f) => f.id),
-      ...service.fields.map((f) => `${f.id}_weight`),
-      ...service.fields.map((f) => `${f.id}_count`),
+      ...scopedFields.map((f) => f.id),
+      ...scopedFields.map((f) => `${f.id}_weight`),
+      ...scopedFields.map((f) => `${f.id}_count`),
       ...globalVariableNames,
       "svc",
       "min",

@@ -2,6 +2,8 @@ import React, { useMemo, useRef, useState } from "react";
 import type { EstimatorConfig, ServiceDef, RuleDef } from "../../types";
 import { ServiceEditor } from "./ServiceEditor";
 import { RuleEditor } from "./RuleEditor";
+import { IntakeEditor } from "./IntakeEditor";
+import { SubmissionEditor } from "./SubmissionEditor";
 import { EstimatorWidget } from "../EstimatorWidget";
 import { validateConfig } from "../../engine/validate";
 import type { EstimatorTheme } from "../EstimatorWidget";
@@ -234,6 +236,17 @@ export function Builder({ config, onChange, onSave, className, theme, style, uns
             <button type="button" className="pe-btn" onClick={addRule}>
               + Add rule
             </button>
+          </section>
+
+          <section className="pe-builder__section">
+            <h3 className="pe-builder-heading">Intake / contact section</h3>
+            <p className="pe-hint">Shown once, near the estimate — not tied to any single service (e.g. name, email, phone, notes).</p>
+            <IntakeEditor intake={config.intake} onChange={(intake) => patch({ intake })} />
+          </section>
+
+          <section className="pe-builder__section">
+            <h3 className="pe-builder-heading">Estimate submission</h3>
+            <SubmissionEditor submission={config.submission} onChange={(submission) => patch({ submission })} />
           </section>
         </div>
       )}

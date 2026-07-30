@@ -7,6 +7,8 @@ A scalable, customizable project cost estimator for React. Define the services y
 - **`<EstimatorWidget />`** — the customer-facing widget. Renders your services as a form; computes a live total as the visitor fills it in.
 - **`<Builder />`** — the visual admin tool. Add services, fields, and formulas; get inline validation and a live preview; export/import JSON.
 - **Formula engine** — a small, sandboxed expression language (no `eval`), supporting arithmetic, comparisons, booleans, ternaries, functions, and cross-service references — so pricing logic can be as simple or as advanced as you need.
+- **More than number/checkbox/dropdown fields.** `text`, `textarea`, `email`, and `tel` fields collect free-form, informational info (names, notes, addresses) alongside your priced fields — inside a service, or once per config in a dedicated contact/intake section.
+- **Built-in "Get Estimate" submission.** Point `submission.endpoint` at your own backend and the widget handles the button, required-field/email validation, and the POST — your backend owns actually sending the email.
 - **Everything is data.** A config is a plain JSON object. Version it, store it in a database, generate it from a CMS — whatever fits your stack.
 
 ## Install
@@ -100,6 +102,8 @@ interface EstimatorConfig {
   globalVariables?: Record<string, number>; // e.g. { hourly_rate: 95 }
   services: ServiceDef[];
   rules?: RuleDef[];             // discounts, surcharges, minimums
+  intake?: IntakeConfig;         // once-per-config contact/info section (see below)
+  submission?: SubmissionConfig; // "Get Estimate" submission endpoint (see below)
 }
 
 interface ServiceDef {
@@ -116,10 +120,11 @@ interface ServiceDef {
 interface FieldDef {
   id: string;                    // referenced by name inside this service's formula
   label: string;
-  type: "number" | "boolean" | "select" | "multiselect";
+  type: "number" | "boolean" | "select" | "multiselect" | "text" | "textarea" | "email" | "tel";
   default?: number | boolean | string | string[];
   min?: number; max?: number; step?: number;   // number fields
   options?: { value: string; label: string; weight?: number }[]; // select / multiselect
+  placeholder?: string;           // text / textarea / email / tel fields
   help?: string;
   required?: boolean;
 }
@@ -129,6 +134,18 @@ interface RuleDef {
   label: string;
   condition: string;             // boolean expression, e.g. "total > 5000"
   effect: string;                // expression producing the new total, e.g. "total * 0.9"
+}
+
+interface IntakeConfig {
+  title?: string;
+  description?: string;
+  fields: FieldDef[];             // typically text/email/tel — rendered once, not per-service
+}
+
+interface SubmissionConfig {
+  endpoint: string;               // your backend URL; the widget POSTs a JSON payload here
+  buttonLabel?: string;           // defaults to "Get Estimate"
+  headers?: Record<string, string>;
 }
 ```
 
@@ -153,6 +170,8 @@ Formulas are plain strings evaluated by a small hand-written parser — **not** 
 - Every key in `globalVariables`
 - `svc("id")` to pull in another service's amount
 
+`text`, `textarea`, `email`, and `tel` fields are **never** added to formula scope — they're informational only (notes, addresses, etc.). Referencing one of their ids in a formula is treated the same as any other typo: an "unknown variable" error on that service, reported per-service without breaking the rest of the estimate. The Builder's formula editor won't offer them as autocomplete chips either, and flags a reference to one as an unresolved variable.
+
 **Variables in scope** for a rule's `condition`/`effect`:
 - `total` — the running total (subtotal after all services, or after earlier rules)
 - Every key in `globalVariables`
@@ -170,6 +189,43 @@ total > 15000 ? total * 0.9 : total
 ## Dependencies between services
 
 List `dependsOn: ["otherId"]` on a service (or just call `svc("otherId")` in its formula — references are auto-detected too). Services are computed in dependency order via a topological sort; a circular dependency is reported as an error on that estimate rather than crashing the widget, and every other service still computes normally.
+
+## Collecting contact info & submitting an estimate
+
+Two optional, independent pieces:
+
+**`intake`** adds a once-per-config section — rendered after the services, before the total — for information that isn't tied to any single service (name, email, phone, project notes, ...). It reuses the same `FieldDef` shape as service fields, so `required` and per-field validation work the same way.
+
+**`submission`** adds a "Get Estimate" button. On click, the widget POSTs a JSON payload to `submission.endpoint` — your own backend. This package never calls an email API directly; wiring that endpoint up to actually send an email/notification is on your backend.
+
+```tsx
+const config: EstimatorConfig = {
+  // ...services, rules...
+  intake: {
+    title: "Your details",
+    description: "So we know who to send this estimate to.",
+    fields: [
+      { id: "name", label: "Full name", type: "text", required: true },
+      { id: "email", label: "Email", type: "email", required: true },
+      { id: "phone", label: "Phone", type: "tel" },
+    ],
+  },
+  submission: {
+    endpoint: "https://your-backend.example.com/estimate-requests",
+    buttonLabel: "Get Estimate",
+  },
+};
+
+<EstimatorWidget
+  config={config}
+  onSubmitSuccess={(payload) => console.log("submitted", payload)}
+  onSubmitError={(error) => console.error("submission failed", error)}
+/>
+```
+
+The button stays disabled until every `required` intake field is filled and any `email`-type field passes a basic format check — with inline per-field error messages, same as native form validation. The POST body (`EstimateSubmissionPayload`) includes the config id/name, a timestamp, the intake values, every service's field values, and the full computed `EstimateResult` (subtotal, total, per-service amounts, applied rules) — everything your backend needs to build the email without a second lookup.
+
+If you're not using `<EstimatorWidget />` directly, `buildSubmissionPayload`, `submitEstimate`, and the `useEstimatorSubmission` hook are all exported individually so you can wire up your own submit UI.
 
 ## Error handling
 
@@ -225,14 +281,19 @@ See `src/styles/estimator.css` for the full list of variables, and the doc comme
 
 ```ts
 import {
-  EstimatorWidget,   // React component: renders + computes live
+  EstimatorWidget,   // React component: renders + computes live, handles intake + submission UI
   Builder,           // React component: visual config editor
-  useEstimator,       // hook: (config, initialState?) -> { state, result, setFieldValue, setServiceEnabled, reset }
+  useEstimator,       // hook: (config, initialState?) -> { state, result, setFieldValue, setIntakeValue, setServiceEnabled, reset }
+  useEstimatorSubmission, // hook: (config, state, result, options?) -> { intakeErrors, isValid, status, error, submit, reset }
   calculateEstimate,  // (config, state) -> EstimateResult — pure function, usable outside React (e.g. on a server)
   createDefaultState, // (config) -> EstimatorState
   validateConfig,     // (config) -> ValidationIssue[]
   isConfigValid,      // (config) -> boolean
   evaluateExpr,        // (formula, scope, extraFns?) -> string | number | boolean
+  validateIntakeFields, // (fields, values) -> Record<fieldId, errorMessage>
+  isIntakeValid,        // (fields, values) -> boolean
+  buildSubmissionPayload, // (config, state, result) -> EstimateSubmissionPayload
+  submitEstimate,         // (endpoint, payload, options?) -> Promise<{ ok, status?, error? }>
 } from "fcestimator";
 ```
 
@@ -252,8 +313,12 @@ src/
     expr.ts                 # tokenizer + parser + evaluator (the formula language)
     calculator.ts           # dependency resolution + estimate computation
     validate.ts              # config validation (used by the Builder)
+    submit.ts                # intake validation + submission payload + fetch POST
+  utils/
+    topsort.ts               # dependency ordering for services
+    fieldTypes.ts             # which field types are informational (excluded from formula scope)
   components/
-    EstimatorWidget.tsx      # customer-facing widget
+    EstimatorWidget.tsx      # customer-facing widget (services, intake section, submit button)
     FieldInput.tsx
     admin/
       Builder.tsx            # visual config editor
@@ -261,7 +326,11 @@ src/
       FieldEditor.tsx
       RuleEditor.tsx
       FormulaEditor.tsx      # formula input w/ live validation + variable picker
-  hooks/useEstimator.ts
+      IntakeEditor.tsx        # editor for the contact/intake section
+      SubmissionEditor.tsx    # editor for the submission endpoint
+  hooks/
+    useEstimator.ts           # owns EstimatorState, computes EstimateResult
+    useEstimatorSubmission.ts # owns "Get Estimate" submit status + validation
   styles/estimator.css
 examples/demo/               # runnable Vite app showing both widget + builder
 LICENSE                      # MIT
@@ -279,6 +348,19 @@ cd examples/demo
 npm install
 npm run dev         # runs the demo app against the local package
 ```
+
+## Changelog
+
+**0.2.0**
+- New field types: `text`, `textarea`, `email`, `tel` — informational fields for collecting free-form info (notes, addresses, etc.) alongside priced fields. They're excluded from formula scope by design; see [The formula language](#the-formula-language).
+- New `config.intake` — an optional, once-per-config contact/info section separate from services.
+- New `config.submission` + built-in "Get Estimate" button — POSTs a JSON payload (intake + selections + computed estimate) to your own backend, with required-field/email validation gating the button. See [Collecting contact info & submitting an estimate](#collecting-contact-info--submitting-an-estimate).
+- New exports: `useEstimatorSubmission`, `validateIntakeField(s)`, `isIntakeValid`, `buildSubmissionPayload`, `submitEstimate`, `IntakeEditor`, `SubmissionEditor`, `isInformationalFieldType`.
+- `useEstimator` gained `setIntakeValue`. `EstimatorWidget` gained `onSubmitSuccess`, `onSubmitError`, `submissionHeaders` props.
+- All additions are optional/additive — existing configs, persisted `EstimatorState`, and current usage keep working unchanged.
+
+**0.1.1**
+- Bumped `vitest` (dev dependency only) to resolve esbuild/vite security advisories. No change to published output.
 
 ## License
 

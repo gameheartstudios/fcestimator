@@ -98,4 +98,45 @@ describe("calculateEstimate", () => {
     // other services still computed fine
     expect(result.services.find((s) => s.id === "design")!.amount).toBe(1000);
   });
+
+  it("excludes informational fields (text/textarea/email/tel) from formula scope", () => {
+    const config: EstimatorConfig = {
+      ...baseConfig,
+      services: [
+        ...baseConfig.services,
+        {
+          id: "notes-service",
+          name: "Notes",
+          fields: [{ id: "notes", label: "Notes", type: "text" }],
+          formula: "notes", // referencing an informational field id is a formula author error
+        },
+      ],
+    };
+    const state = createDefaultState(config);
+    const result = calculateEstimate(config, state);
+    const notesService = result.services.find((s) => s.id === "notes-service")!;
+    expect(notesService.error).toBeTruthy();
+    expect(notesService.amount).toBe(0);
+  });
+});
+
+describe("createDefaultState", () => {
+  it("populates intakeValues from config.intake field defaults", () => {
+    const config: EstimatorConfig = {
+      ...baseConfig,
+      intake: {
+        fields: [
+          { id: "name", label: "Name", type: "text", default: "Anonymous" },
+          { id: "notes", label: "Notes", type: "textarea" },
+        ],
+      },
+    };
+    const state = createDefaultState(config);
+    expect(state.intakeValues).toEqual({ name: "Anonymous" });
+  });
+
+  it("returns an empty intakeValues object when config.intake is absent", () => {
+    const state = createDefaultState(baseConfig);
+    expect(state.intakeValues).toEqual({});
+  });
 });

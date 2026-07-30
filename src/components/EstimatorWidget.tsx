@@ -1,7 +1,9 @@
 import React from "react";
 import type { EstimatorConfig, EstimateResult } from "../types";
+import type { EstimateSubmissionPayload } from "../engine/submit";
 import { FieldInput } from "./FieldInput";
 import { useEstimator } from "../hooks/useEstimator";
+import { useEstimatorSubmission } from "../hooks/useEstimatorSubmission";
 
 /**
  * Every "--pe-*" CSS custom property the stylesheet reads (see
@@ -45,6 +47,12 @@ export interface EstimatorWidgetProps {
    * own stylesheet.
    */
   unstyled?: boolean;
+  /** Called after a successful "Get Estimate" submission (config.submission required). */
+  onSubmitSuccess?: (payload: EstimateSubmissionPayload) => void;
+  /** Called when a "Get Estimate" submission fails (network error or non-2xx response). */
+  onSubmitError?: (error: string) => void;
+  /** Extra headers merged into the submission POST request, in addition to config.submission.headers. */
+  submissionHeaders?: Record<string, string>;
 }
 
 function defaultFormatCurrency(amount: number, currency: string) {
@@ -63,8 +71,16 @@ export function EstimatorWidget({
   theme,
   style,
   unstyled,
+  onSubmitSuccess,
+  onSubmitError,
+  submissionHeaders,
 }: EstimatorWidgetProps) {
-  const { state, result, setFieldValue, setServiceEnabled } = useEstimator(config);
+  const { state, result, setFieldValue, setIntakeValue, setServiceEnabled } = useEstimator(config);
+  const submission = useEstimatorSubmission(config, state, result, {
+    onSuccess: onSubmitSuccess,
+    onError: onSubmitError,
+    headers: submissionHeaders,
+  });
 
   React.useEffect(() => {
     onChange?.(result);
@@ -126,6 +142,24 @@ export function EstimatorWidget({
         })}
       </div>
 
+      {config.intake && config.intake.fields.length > 0 && (
+        <div className="pe-widget__intake">
+          {config.intake.title && <h3 className="pe-intake__title">{config.intake.title}</h3>}
+          {config.intake.description && <p className="pe-intake__description">{config.intake.description}</p>}
+          <div className="pe-intake__fields">
+            {config.intake.fields.map((field) => (
+              <FieldInput
+                key={field.id}
+                field={field}
+                value={state.intakeValues?.[field.id]}
+                onChange={(v) => setIntakeValue(field.id, v)}
+                error={submission.intakeErrors[field.id]}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="pe-widget__summary">
         {result.rules.filter((r) => r.applied).map((r) => (
           <div key={r.id} className="pe-summary__row pe-summary__row--adjustment">
@@ -138,6 +172,22 @@ export function EstimatorWidget({
           <span>{formatCurrency(result.total, config.currency)}</span>
         </div>
       </div>
+
+      {config.submission && (
+        <div className="pe-widget__submit">
+          <button
+            type="button"
+            className="pe-btn pe-btn--primary pe-btn--submit"
+            disabled={!submission.isValid || submission.status === "submitting"}
+            title={!submission.isValid ? "Please complete the required fields above" : undefined}
+            onClick={() => submission.submit()}
+          >
+            {submission.status === "submitting" ? "Submitting…" : config.submission.buttonLabel ?? "Get Estimate"}
+          </button>
+          {submission.status === "success" && <p className="pe-submit__success">Thanks! We'll be in touch soon.</p>}
+          {submission.status === "error" && <p className="pe-submit__error">Couldn't submit: {submission.error}</p>}
+        </div>
+      )}
 
       {result.errors.length > 0 && (
         <div className="pe-widget__errors">

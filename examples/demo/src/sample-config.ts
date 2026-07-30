@@ -27,6 +27,13 @@ export const sampleConfig: EstimatorConfig = {
             { value: "premium", label: "Premium / brand-led design", weight: 1.8 },
           ],
         },
+        {
+          id: "brand_notes",
+          label: "Tell us about your brand / any references you like",
+          type: "textarea",
+          placeholder: "e.g. links to sites you like, existing brand guidelines...",
+          help: "Informational only — doesn't affect the price.",
+        },
       ],
       // base 400/page, scaled by complexity multiplier
       formula: "pages * 400 * tier_weight",
@@ -91,4 +98,17 @@ export const sampleConfig: EstimatorConfig = {
       effect: "1500",
     },
   ],
+  intake: {
+    title: "Your details",
+    description: "So we know who to send this estimate to.",
+    fields: [
+      { id: "name", label: "Full name", type: "text", required: true, placeholder: "Jane Doe" },
+      { id: "email", label: "Email", type: "email", required: true, placeholder: "jane@example.com" },
+      { id: "phone", label: "Phone", type: "tel", placeholder: "(555) 555-5555" },
+    ],
+  },
+  submission: {
+    endpoint: "https://example.com/api/estimate-requests",
+    buttonLabel: "Get Estimate",
+  },
 };

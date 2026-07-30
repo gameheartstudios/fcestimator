@@ -1,5 +1,6 @@
 import React from "react";
 import type { FieldDef, FieldType, SelectOption } from "../../types";
+import { isInformationalFieldType } from "../../utils/fieldTypes";
 
 export interface FieldEditorProps {
   field: FieldDef;
@@ -7,7 +8,7 @@ export interface FieldEditorProps {
   onRemove: () => void;
 }
 
-const FIELD_TYPES: FieldType[] = ["number", "boolean", "select", "multiselect"];
+const FIELD_TYPES: FieldType[] = ["number", "boolean", "select", "multiselect", "text", "textarea", "email", "tel"];
 
 function slugify(s: string) {
   return s
@@ -108,6 +109,30 @@ export function FieldEditor({ field, onChange, onRemove }: FieldEditorProps) {
             />
           </label>
         </div>
+      )}
+
+      {isInformationalFieldType(field.type) && (
+        <div className="pe-builder-field__row">
+          <label className="pe-inline-label">
+            default
+            <input
+              className="pe-input"
+              value={typeof field.default === "string" ? field.default : ""}
+              onChange={(e) => patch({ default: e.target.value })}
+            />
+          </label>
+          <label className="pe-inline-label">
+            placeholder
+            <input
+              className="pe-input"
+              value={field.placeholder ?? ""}
+              onChange={(e) => patch({ placeholder: e.target.value })}
+            />
+          </label>
+        </div>
+      )}
+      {isInformationalFieldType(field.type) && (
+        <p className="pe-hint">This field is informational only — it is never available inside pricing formulas.</p>
       )}
 
       {(field.type === "select" || field.type === "multiselect") && (

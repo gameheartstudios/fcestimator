@@ -4,7 +4,9 @@
  * It's plain JSON-serializable data, so configs can be saved/loaded/exported freely.
  */
 
-export type FieldType = "number" | "boolean" | "select" | "multiselect";
+export type FieldType = "number" | "boolean" | "select" | "multiselect" | "text" | "textarea" | "email" | "tel";
+
+export type FieldValue = number | boolean | string | string[];
 
 export interface SelectOption {
   value: string;
@@ -18,12 +20,14 @@ export interface FieldDef {
   label: string;
   type: FieldType;
   help?: string;
-  default?: number | boolean | string | string[];
+  default?: FieldValue;
   min?: number; // number fields
   max?: number; // number fields
   step?: number; // number fields
   options?: SelectOption[]; // select / multiselect fields
   required?: boolean;
+  /** text / textarea / email / tel fields only */
+  placeholder?: string;
 }
 
 export interface ServiceDef {
@@ -57,6 +61,31 @@ export interface RuleDef {
   effect: string;
 }
 
+/**
+ * A once-per-config section for information that isn't tied to any single
+ * service (e.g. name, email, phone, notes). Rendered once, near the estimate
+ * and submit button. Reuses FieldDef — fields placed here are automatically
+ * excluded from formula scope the same way any field a formula doesn't
+ * reference would be, since only ServiceDef.fields ever enter formula scope.
+ */
+export interface IntakeConfig {
+  title?: string;
+  description?: string;
+  fields: FieldDef[];
+}
+
+/**
+ * Configures the "Get Estimate" submission button. The widget POSTs a JSON
+ * payload of the computed estimate to `endpoint` — the client's own backend
+ * is responsible for actually sending an email/notification from there.
+ */
+export interface SubmissionConfig {
+  endpoint: string;
+  /** Defaults to "Get Estimate" in the UI. */
+  buttonLabel?: string;
+  headers?: Record<string, string>;
+}
+
 export interface EstimatorConfig {
   id: string;
   name: string;
@@ -65,6 +94,8 @@ export interface EstimatorConfig {
   globalVariables?: Record<string, number>;
   services: ServiceDef[];
   rules?: RuleDef[];
+  intake?: IntakeConfig;
+  submission?: SubmissionConfig;
   version?: number;
 }
 
@@ -96,6 +127,8 @@ export interface EstimateResult {
 
 /** Values the end user has entered/toggled, keyed by service id -> field id -> value, plus a service-enabled map. */
 export interface EstimatorState {
-  fieldValues: Record<string, Record<string, number | boolean | string | string[]>>;
+  fieldValues: Record<string, Record<string, FieldValue>>;
   enabledServices: Record<string, boolean>;
+  /** Values for config.intake?.fields, keyed by field id. Optional for backward compat with persisted state blobs predating the intake feature. */
+  intakeValues?: Record<string, FieldValue>;
 }

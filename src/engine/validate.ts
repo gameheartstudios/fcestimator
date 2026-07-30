@@ -1,4 +1,4 @@
-import type { EstimatorConfig, FieldDef, ServiceDef, RuleDef } from "../types";
+import type { EstimatorConfig, FieldDef, ServiceDef, RuleDef, IntakeConfig, SubmissionConfig } from "../types";
 import { parseExpr, ExprError } from "./expr";
 
 const VALID_ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -57,6 +57,25 @@ function checkService(service: ServiceDef, path: string, issues: ValidationIssue
   }
 }
 
+function checkIntake(intake: IntakeConfig, issues: ValidationIssue[]) {
+  intake.fields.forEach((f, i) => checkField(f, `intake.fields[${i}]`, issues));
+  const ids = intake.fields.map((f) => f.id);
+  const dupes = ids.filter((id, i, arr) => arr.indexOf(id) !== i);
+  if (dupes.length) issues.push({ path: "intake.fields", message: `Duplicate field ids: ${dupes.join(", ")}` });
+}
+
+function checkSubmission(submission: SubmissionConfig, issues: ValidationIssue[]) {
+  if (!submission.endpoint?.trim()) {
+    issues.push({ path: "submission.endpoint", message: "Submission endpoint URL is required." });
+    return;
+  }
+  try {
+    new URL(submission.endpoint);
+  } catch {
+    issues.push({ path: "submission.endpoint", message: `"${submission.endpoint}" is not a valid URL.` });
+  }
+}
+
 function checkRule(rule: RuleDef, path: string, issues: ValidationIssue[]) {
   checkId(rule.id, `${path}.id`, issues);
   if (!rule.label?.trim()) issues.push({ path: `${path}.label`, message: "Label is required." });
@@ -78,6 +97,9 @@ export function validateConfig(config: EstimatorConfig): ValidationIssue[] {
   if (dupeServices.length) issues.push({ path: "services", message: `Duplicate service ids: ${dupeServices.join(", ")}` });
 
   (config.rules ?? []).forEach((r, i) => checkRule(r, `rules[${i}]`, issues));
+
+  if (config.intake) checkIntake(config.intake, issues);
+  if (config.submission) checkSubmission(config.submission, issues);
 
   return issues;
 }
